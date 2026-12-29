@@ -4,6 +4,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const shortcuts = document.querySelector('.jump');
 const nextLink = document.getElementById('next-section');
 const sections = [...document.querySelectorAll('main > section[id]')];
+const header = document.querySelector('header');
+const progress = document.getElementById('progress');
+const links = [...header.querySelectorAll('nav a')];
+let currentLink;
+
+// Account for wrapping navigation and changes in text size.
+function measureHeader() {
+  const height = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+  document.documentElement.style.setProperty('--header-offset', height + 16 + 'px');
+  updateShortcuts();
+}
 
 function updateShortcuts() {
   shortcuts.hidden = window.scrollY < 100;
@@ -12,6 +23,21 @@ function updateShortcuts() {
   const next = sections.find((section) => section.getBoundingClientRect().top > top + 2);
   // Short sections near the footer may never reach the top of the viewport.
   const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / range)) + ')';
+  const active = atEnd || !next ? sections.at(-1) : sections[sections.indexOf(next) - 1];
+  const link = links.find((item) => item.hash === '#' + active?.id);
+  if (link !== currentLink) {
+    currentLink?.removeAttribute('aria-current');
+    currentLink = link;
+    link?.setAttribute('aria-current', 'location');
+    // Reveal the active item in the horizontal phone menu without moving the page.
+    if (link && link.parentElement.scrollWidth > link.parentElement.clientWidth) {
+      const menu = link.parentElement;
+      menu.scrollLeft =
+        link.offsetLeft - menu.offsetLeft - (menu.clientWidth - link.offsetWidth) / 2;
+    }
+  }
   nextLink.hidden = !next || atEnd;
   if (next && nextLink.hash !== '#' + next.id) {
     nextLink.href = '#' + next.id;
@@ -19,10 +45,14 @@ function updateShortcuts() {
   }
 }
 window.addEventListener('scroll', updateShortcuts, { passive: true });
-window.addEventListener('resize', updateShortcuts);
+window.addEventListener('resize', measureHeader);
+new ResizeObserver(measureHeader).observe(header);
+document
+  .querySelectorAll('details')
+  .forEach((group) => group.addEventListener('toggle', updateShortcuts));
 // Back/forward navigation can restore the page partway down.
 window.addEventListener('pageshow', updateShortcuts);
-updateShortcuts();
+measureHeader();
 
 // Project a pair of Gaussian peaks onto an isometric wire grid.
 const terrain = document.getElementById('terrain');
