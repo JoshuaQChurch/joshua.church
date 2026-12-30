@@ -344,6 +344,13 @@ dd {
 #outside-work h2 {
   color: var(--teal);
 }
+.patent-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
 .podcast {
   margin-top: 2rem;
   padding: 1.25rem;
@@ -506,7 +513,7 @@ nav a[aria-current] {
   background: var(--teal);
   box-shadow: 0 0 0 5px var(--surface);
 }
-details {
+#recognition details {
   border-bottom: 1px solid var(--line);
 }
 summary {
