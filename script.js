@@ -9,6 +9,26 @@ const progress = document.getElementById('progress');
 const links = [...header.querySelectorAll('nav a')];
 let currentLink;
 
+// Collapse the mobile menu before the browser positions the selected section.
+const menu = header.querySelector('.menu');
+const mobile = matchMedia('(max-width: 760px)');
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  measureHeader();
+}
+menu.classList.add('ready');
+menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+mobile.addEventListener('change', () => setMenu(false));
+document.addEventListener('click', (event) => {
+  if (!menu.contains(event.target) && menu.getAttribute('aria-expanded') === 'true') setMenu(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    menu.focus();
+  }
+});
+
 // Account for wrapping navigation and changes in text size.
 function measureHeader() {
   const height = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
@@ -31,12 +51,6 @@ function updateShortcuts() {
     currentLink?.removeAttribute('aria-current');
     currentLink = link;
     link?.setAttribute('aria-current', 'location');
-    // Reveal the active item in the horizontal phone menu without moving the page.
-    if (link && link.parentElement.scrollWidth > link.parentElement.clientWidth) {
-      const menu = link.parentElement;
-      menu.scrollLeft =
-        link.offsetLeft - menu.offsetLeft - (menu.clientWidth - link.offsetWidth) / 2;
-    }
   }
   nextLink.hidden = !next || atEnd;
   if (next && nextLink.hash !== '#' + next.id) {
